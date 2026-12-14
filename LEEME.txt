@@ -1,0 +1,14 @@
+RETOQUES DE UÑAS - cómo ponerla en línea y en el celular
+
+1. Sube esta carpeta (retoques-app) a un hosting gratuito de sitios estáticos.
+   La forma más rápida: entra a app.netlify.com/drop y arrastra la carpeta.
+   También sirve GitHub Pages, Cloudflare Pages o Vercel.
+   Te dará un enlace https. Ese enlace es el que le pasas a cada manicurista.
+
+2. En el celular de la manicurista, abre el enlace:
+   - Android (Chrome): menú de tres puntos > "Instalar aplicación".
+   - iPhone (Safari): botón Compartir > "Agregar a pantalla de inicio".
+
+3. Cada teléfono guarda sus propias clientas. Nadie ve los datos de otra persona.
+   En Ajustes hay un botón para descargar un respaldo y otro para restaurarlo.
+   Si el salón está fuera de Venezuela, cambia el código de país en Ajustes.

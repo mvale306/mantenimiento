@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retoques de uñas</title>
+<meta name="description" content="Registra a tus clientas y recibe el aviso de cuándo toca su retoque de uñas.">
+<meta name="theme-color" content="#C8366B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Retoques">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Layout: una columna angosta pensada para el celular; barra de pestañas abajo y el registro rápido como acción central. */
+:root {
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #F7F3F9;
+  --surface: #FFFFFF;
+  --field: #FBF9FC;
+  --fg: #2B1B35;
+  --muted: #6B5C76;
+  --line: #E7DDEC;
+  --accent: #C8366B;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FBE4ED;
+  --ok: #1D7556;
+  --ok-soft: #DCF1E8;
+  --warn: #8F5200;
+  --warn-soft: #FBEBCB;
+  --late: #B3261E;
+  --late-soft: #FCE1DE;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1B1220; --surface: #271A2E; --field: #21162A; --fg: #F4EBF6; --muted: #B8A8C3; --line: #3B2C45;
+    --accent: #F27AA1; --accent-fg: #2B0F1B; --accent-soft: #44212F;
+    --ok: #6ED3A8; --ok-soft: #163A2D; --warn: #F2C072; --warn-soft: #402F12; --late: #FF9188; --late-soft: #472220;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1B1220; --surface: #271A2E; --field: #21162A; --fg: #F4EBF6; --muted: #B8A8C3; --line: #3B2C45;
+  --accent: #F27AA1; --accent-fg: #2B0F1B; --accent-soft: #44212F;
+  --ok: #6ED3A8; --ok-soft: #163A2D; --warn: #F2C072; --warn-soft: #402F12; --late: #FF9188; --late-soft: #472220;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 15px/1.45 var(--font-body);
+  padding-block: 0 104px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell { max-width: 640px; margin: 0 auto; padding-block: 22px 0; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: 29px; line-height: 1.1; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 22px; }
+.sub { color: var(--muted); margin-top: 4px; }
+.quiet { color: var(--muted); }
+.pad { padding: 14px; }
+.sec { display: flex; flex-direction: column; gap: 10px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.item { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.item + .item { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.row > div { min-width: 0; }
+.name { font-weight: 700; overflow-wrap: anywhere; }
+h3.name { font-weight: 600; }
+.meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; overflow-wrap: anywhere; }
+.tag { font: 500 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--muted); margin-left: 8px; vertical-align: 2px; }
+.pill { flex: none; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.tone-late { background: var(--late-soft); color: var(--late); }
+.tone-warn { background: var(--warn-soft); color: var(--warn); }
+.tone-ok { background: var(--ok-soft); color: var(--ok); }
+.tone-plain { background: var(--field); color: var(--muted); border: 1px solid var(--line); }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dates > div { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
+.dates strong { font-variant-numeric: tabular-nums; }
+.lbl { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font: 600 14px/1 var(--font-body); min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.sm { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
+.btn.big { min-height: 52px; font-size: 16px; width: 100%; }
+.btn.danger { border-color: var(--late); color: var(--late); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ico { flex: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+label, .flabel { font-weight: 700; font-size: 14px; }
+input, select, textarea {
+  font: 400 16px/1.3 var(--font-body); color: var(--fg); background: var(--field);
+  border: 1px solid var(--line); border-radius: 12px; min-height: 46px; padding: 10px 12px; width: 100%;
+}
+textarea { resize: vertical; min-height: 110px; }
+input[aria-invalid="true"] { border-color: var(--late); }
+.err { color: var(--late); font-size: 13px; }
+.hint { color: var(--muted); font-size: 13px; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stepper { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 8px; }
+.stepper .btn { padding: 0; font-size: 20px; min-height: 46px; }
+.stepper input { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font: 600 13.5px/1 var(--font-body); min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.preview { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.preview strong { font-variant-numeric: tabular-nums; }
+.svc { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px; gap: 8px; align-items: center; }
+.svc .btn { padding: 0; min-height: 46px; }
+.bubble { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sep { height: 1px; background: var(--line); border: 0; margin: 0; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--warn-soft); color: var(--fg); border-radius: 12px; padding: 10px 14px; }
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.tabs-in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 52px; border: 0; border-radius: 12px; background: transparent; color: var(--muted);
+  font: 600 12px/1 var(--font-body); cursor: pointer;
+}
+.tab[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.tab.main:not([aria-current="page"]) { color: var(--fg); }
+.badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font: 700 11px/18px var(--font-body); text-align: center; font-variant-numeric: tabular-nums; }
+.toast {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 32px), 440px);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--fg); color: var(--bg); border-radius: 12px; padding: 12px 14px; font-weight: 500;
+}
+.tbtn { font: 700 14px/1 var(--font-body); background: transparent; border: 0; color: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .chip, .tab { transition: background-color .15s, border-color .15s; }
+}
+@media (max-width: 420px) {
+  .two { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="shell"><main id="view" tabindex="-1"></main></div>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="tabs-in">
+    <button class="tab" type="button" data-tab="avisos"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>Avisos<span class="badge" id="badge" hidden></span></button>
+    <button class="tab main" type="button" data-tab="registrar"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
+    <button class="tab" type="button" data-tab="clientas"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>Clientas</button>
+    <button class="tab" type="button" data-tab="ajustes"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+
+<noscript>Esta app necesita JavaScript activado.</noscript>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Datos base ---------- */
+  var DEF_TEMPLATE = 'Hola {nombre} 💅 Ya casi te toca el retoque de tus uñas ({servicio}), alrededor del {fecha}. ¿Te reservo un espacio? Dime qué día te queda mejor.';
+  var DEFAULTS = {
+    lead: 2,
+    cc: '58',
+    template: DEF_TEMPLATE,
+    services: [
+      { name: 'Acrílicas', days: 21 },
+      { name: 'Polygel', days: 21 },
+      { name: 'Gel sobre uña natural', days: 21 },
+      { name: 'Dipping', days: 21 },
+      { name: 'Semipermanente', days: 14 }
+    ]
+  };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var clampDays = function (n) { n = Math.round(Number(n)); return isFinite(n) ? Math.min(90, Math.max(5, n)) : 21; };
+
+  var S = {
+    clients: [], settings: clone(DEFAULTS), tab: 'avisos', loaded: false, mode: 'local', slow: false,
+    form: { id: null, mode: 'new' }, done: null, confirmId: null, query: '', settingsDirty: false
+  };
+  var coll = null, setRef = null;
+
+  function normSettings(d) {
+    var s = clone(DEFAULTS);
+    if (d) {
+      if (isFinite(d.lead)) s.lead = Math.min(7, Math.max(0, Math.round(d.lead)));
+      if (typeof d.cc === 'string' && d.cc) s.cc = d.cc;
+      if (typeof d.template === 'string' && d.template.trim()) s.template = d.template;
+      if (Array.isArray(d.services) && d.services.length) {
+        var list = d.services.filter(function (x) { return x && x.name; }).map(function (x) { return { name: String(x.name), days: clampDays(x.days) }; });
+        if (list.length) s.services = list;
+      }
+    }
+    return s;
+  }
+
+  /* ---------- Fechas ---------- */
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var toISO = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parse = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
+  var addDays = function (s, n) { var d = parse(s); d.setDate(d.getDate() + n); return toISO(d); };
+  var diffDays = function (a, b) { return Math.round((parse(a) - parse(b)) / 864e5); };
+  var today = function () { return toISO(new Date()); };
+  var WD = new Intl.DateTimeFormat('es', { weekday: 'short' });
+  var MO = new Intl.DateTimeFormat('es', { month: 'short' });
+  var LONG = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  var strip = function (s) { return s.replace(/[.,]/g, ''); };
+  var fmt = function (s) { var d = parse(s); return strip(WD.format(d)) + ' ' + d.getDate() + ' ' + strip(MO.format(d)); };
+  var fmtLong = function (s) { return LONG.format(parse(s)).replace(',', ''); };
+  var plural = function (n) { return n === 1 ? '1 día' : n + ' días'; };
+  var nk = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' '); };
+
+  /* ---------- Utilidades de DOM ---------- */
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else e.setAttribute(k, v);
+    });
+    var kids = Array.prototype.slice.call(arguments, 2);
+    (function add(list) {
+      list.forEach(function (c) {
+        if (c == null || c === false) return;
+        if (Array.isArray(c)) return add(c);
+        e.append(c.nodeType ? c : document.createTextNode(c));
+      });
+    })(kids);
+    return e;
+  }
+  var $ = function (s) { return document.querySelector(s); };
+  function ico(d) {
+    var t = document.createElement('template');
+    t.innerHTML = '<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    return t.content.firstChild;
+  }
+  var I_CHAT = '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>';
+  var I_COPY = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';
+  var I_CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';
+
+  var tt;
+  function hideToast() { $('#toast').hidden = true; }
+  function toast(msg, label, fn) {
+    var el = $('#toast');
+    el.replaceChildren(h('span', { text: msg }), label ? h('button', { class: 'tbtn', type: 'button', onclick: function () { fn(); hideToast(); } }, label) : null);
+    el.hidden = false;
+    clearTimeout(tt);
+    tt = setTimeout(hideToast, label ? 7000 : 3500);
+  }
+
+  /* ---------- Teléfono, mensaje, enlaces ---------- */
+  function normPhone(raw) {
+    raw = String(raw || '').trim();
+    if (!raw) return '';
+    var plus = raw.charAt(0) === '+';
+    var d = raw.replace(/\D/g, '');
+    if (!d) return null;
+    if (plus) return d.length >= 8 ? d : null;
+    d = d.replace(/^00/, '');
+    var cc = String(S.settings.cc || '58').replace(/\D/g, '') || '58';
+    if (d.indexOf(cc) === 0 && d.length >= cc.length + 9) return d;
+    d = d.replace(/^0+/, '');
+    if (d.length < 8) return null;
+    return cc + d;
+  }
+  function firstName(n) { return String(n).trim().split(/\s+/)[0]; }
+  function buildMsg(c, due) {
+    return S.settings.template
+      .split('{nombre}').join(firstName(c.name))
+      .split('{servicio}').join(String(c.service).toLowerCase())
+      .split('{fecha}').join(fmtLong(due))
+      .split('{dias}').join(String(c.days));
+  }
+  function waLink(c, msg) {
+    var n = normPhone(c.phone);
+    return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg) : null;
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) {
+      var ta = h('textarea', { style: 'position:fixed;opacity:0;top:0;left:0;min-height:0;width:1px' });
+      ta.value = t; document.body.append(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove(); return ok;
+    }
+  }
+
+  /* ---------- Lógica de avisos ---------- */
+  function derive(c) {
+    var t = today(), due = addDays(c.lastVisit, c.days), remind = addDays(due, -S.settings.lead);
+    var late = diffDays(t, due), toRemind = diffDays(remind, t);
+    var group, label, tone;
+    if (c.notifiedFor === due) { group = 'sent'; label = 'Avisada'; tone = 'ok'; }
+    else if (toRemind <= 0) {
+      group = 'due';
+      if (late > 0) { label = 'Vencida · ' + late + ' d'; tone = 'late'; }
+      else if (late === 0) { label = 'Toca hoy'; tone = 'warn'; }
+      else { label = 'Avisar ya'; tone = 'warn'; }
+    } else { group = 'soon'; label = toRemind === 1 ? 'Avisar mañana' : 'Avisar en ' + toRemind + ' d'; tone = 'plain'; }
+    return { c: c, due: due, remind: remind, group: group, label: label, tone: tone };
+  }
+  function items() { return S.clients.map(derive); }
+
+  /* ---------- Guardado ---------- */
+  var q = Promise.resolve();
+  function enqueue(fn) {
+    q = q.then(fn).catch(function (err) { console.error(err); toast('No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'); });
+    return q;
+  }
+  function saveLocal() { try { localStorage.setItem('retoques-v1', JSON.stringify({ clients: S.clients, settings: S.settings })); } catch (e) {} }
+  function loadLocal() {
+    try {
+      var d = JSON.parse(localStorage.getItem('retoques-v1') || 'null');
+      if (d) { S.clients = Array.isArray(d.clients) ? d.clients : []; S.settings = normSettings(d.settings); }
+    } catch (e) {}
+  }
+  var newId = function () { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  function putClient(c) {
+    c.updatedAt = Date.now();
+    var body = clone(c);
+    if (coll) return enqueue(function () { return coll.doc(c.id).set(body); });
+    var i = S.clients.findIndex(function (x) { return x.id === c.id; });
+    if (i >= 0) S.clients[i] = c; else S.clients.push(c);
+    saveLocal(); dataChanged();
+    return Promise.resolve();
+  }
+  function delClient(id) {
+    if (coll) return enqueue(function () { return coll.doc(id).delete(); });
+    S.clients = S.clients.filter(function (x) { return x.id !== id; });
+    saveLocal(); dataChanged();
+    return Promise.resolve();
+  }
+  var st;
+  function saveSettings() {
+    S.settingsDirty = true;
+    clearTimeout(st);
+    st = setTimeout(function () {
+      if (setRef) { var body = clone(S.settings); enqueue(function () { return setRef.set(body); }); }
+      else saveLocal();
+    }, 500);
+  }
+
+  function markSent(id) {
+    var c = S.clients.find(function (x) { return x.id === id; });
+    if (!c) return;
+    var due = addDays(c.lastVisit, c.days);
+    var n = Object.assign({}, c, { notifiedFor: due });
+    putClient(n);
+    toast('Marcada como avisada: ' + firstName(c.name), 'Deshacer', function () { putClient(Object.assign({}, n, { notifiedFor: null })); });
+  }
+
+  /* ---------- Piezas de interfaz ---------- */
+  function head(title, sub) { return h('header', {}, h('h1', { text: title }), sub ? h('p', { class: 'sub', text: sub }) : null); }
+  function tagEx(c) { return c.example ? h('span', { class: 'tag', text: 'ejemplo' }) : null; }
+  function pill(x) { return h('span', { class: 'pill tone-' + x.tone, text: x.label }); }
+  function dateBox(l, v) { return h('div', {}, h('span', { class: 'lbl', text: l }), h('strong', { text: v })); }
+
+  function actions(c, primary) {
+    var cur = S.clients.find(function (z) { return z.id === c.id; }) || c;
+    var x = derive(cur), msg = buildMsg(cur, x.due), link = waLink(cur, msg);
+    var wa = link
+      ? h('a', {
+          class: 'btn ' + (primary ? 'primary' : 'sm'), href: link, target: '_blank', rel: 'noopener',
+          onclick: function () { setTimeout(function () { var k = S.clients.find(function (z) { return z.id === cur.id; }); if (k && derive(k).group !== 'sent') markSent(k.id); }, 250); }
+        }, ico(I_CHAT), primary ? 'Avisar por WhatsApp' : 'WhatsApp')
+      : h('button', { class: 'btn ' + (primary ? '' : 'sm'), type: 'button', disabled: true }, 'Sin número válido');
+    var copy = h('button', {
+      class: 'btn sm', type: 'button',
+      onclick: async function () { toast((await copyText(msg)) ? 'Mensaje copiado' : 'No se pudo copiar el mensaje'); }
+    }, ico(I_COPY), 'Copiar');
+    var came = h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { openForm(cur.id, 'visit'); } }, ico(I_CHECK), 'Ya vino');
+    return h('div', { class: 'actions' }, wa, copy, came);
+  }
+
+  function dueCard(x) {
+    var c = x.c;
+    return h('article', { class: 'card' },
+      h('div', { class: 'row' },
+        h('div', {}, h('h3', { class: 'name' }, c.name, tagEx(c)), h('p', { class: 'meta', text: c.service + ' · última visita ' + fmt(c.lastVisit) })),
+        pill(x)),
+      h('div', { class: 'dates' }, dateBox('Retoque', fmt(x.due)), dateBox('Avisar', fmt(x.remind))),
+      actions(c, true));
+  }
+  function rowItem(x, sent) {
+    var c = x.c;
+    var meta = sent ? c.service + ' · retoque ' + fmt(x.due) : c.service + ' · retoque ' + fmt(x.due) + ' · avisar ' + fmt(x.remind);
+    return h('div', { class: 'item' },
+      h('div', { class: 'row' }, h('div', {}, h('div', { class: 'name' }, c.name, tagEx(c)), h('p', { class: 'meta', text: meta })), pill(x)),
+      actions(c, false));
+  }
+
+  /* ---------- Vistas ---------- */
+  function viewAvisos() {
+    var root = h('section', { class: 'stack' });
+    var dt = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(',', '');
+    dt = dt.charAt(0).toUpperCase() + dt.slice(1);
+    if (!S.loaded) {
+      root.append(head('Avisos', dt), h('p', { class: 'quiet', text: S.slow ? 'Todavía no logro conectar con tus datos. Si sigue igual, revisa tu conexión.' : 'Cargando tus clientas…' }));
+      return root;
+    }
+    var all = items();
+    if (!all.length) {
+      root.append(head('Avisos', dt), h('div', { class: 'card' },
+        h('h2', { text: 'Aún no hay clientas' }),
+        h('p', { class: 'sub', text: 'Registra a cada clienta al terminar su cita. La app calcula cuándo toca el retoque y te deja el WhatsApp listo para avisarle.' }),
+        h('div', { class: 'actions' },
+          h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(); } }, 'Registrar la primera'),
+          h('button', { class: 'btn', type: 'button', onclick: addExamples }, 'Ver con ejemplos'))));
+      return root;
+    }
+    var byDue = function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; };
+    var due = all.filter(function (x) { return x.group === 'due'; }).sort(byDue);
+    var soon = all.filter(function (x) { return x.group === 'soon'; }).sort(function (a, b) { return a.remind < b.remind ? -1 : 1; });
+    var sent = all.filter(function (x) { return x.group === 'sent'; }).sort(byDue);
+    var summary = due.length ? due.length + (due.length === 1 ? ' clienta para avisar' : ' clientas para avisar') : 'Nada por avisar hoy';
+    root.append(head(summary, dt));
+    if (S.clients.some(function (c) { return c.example; })) {
+      root.append(h('div', { class: 'banner' }, h('span', { text: 'Estás viendo clientas de ejemplo.' }), h('button', { class: 'btn sm', type: 'button', onclick: removeExamples }, 'Borrar ejemplos')));
+    }
+    if (due.length) {
+      root.append(h('section', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Para avisar ahora' })), due.map(dueCard)));
+    } else if (soon.length) {
+      var n = soon[0];
+      root.append(h('div', { class: 'card' }, h('h2', { text: 'Todo al día' }), h('p', { class: 'sub', text: 'El próximo aviso es para ' + n.c.name + ' el ' + fmt(n.remind) + '.' })));
+    }
+    if (soon.length) root.append(h('section', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Próximas' }), h('span', { class: 'count', text: soon.length })), h('div', { class: 'list' }, soon.map(function (x) { return rowItem(x, false); }))));
+    if (sent.length) root.append(h('section', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Avisadas, esperando cita' }), h('span', { class: 'count', text: sent.length })), h('div', { class: 'list' }, sent.map(function (x) { return rowItem(x, true); }))));
+    return root;
+  }
+
+  function openForm(id, mode) { S.form = { id: id || null, mode: mode || 'new' }; S.done = null; setTab('registrar'); }
+
+  function updateDatalist() {
+    var dl = $('#dl-names');
+    if (!dl) return;
+    dl.replaceChildren.apply(dl, S.clients.map(function (c) { return h('option', { value: c.name }); }));
+  }
+
+  function viewRegistrar() {
+    if (S.done) return viewDone();
+    var sv = S.settings.services;
+    var c = S.form.id ? S.clients.find(function (x) { return x.id === S.form.id; }) : null;
+    var mode = c ? S.form.mode : 'new';
+    var init = {
+      name: c ? c.name : '', phone: c ? (c.phone || '') : '', service: c ? c.service : sv[0].name,
+      days: c ? c.days : sv[0].days, date: mode === 'edit' ? c.lastVisit : today(), notes: c ? (c.notes || '') : ''
+    };
+    var title = mode === 'visit' ? 'Nueva visita de ' + firstName(c.name) : mode === 'edit' ? 'Editar a ' + firstName(c.name) : 'Registrar visita';
+    var sub = mode === 'new' ? 'Hazlo al terminar la cita. El aviso se programa solo.' : mode === 'visit' ? 'Confirma lo de hoy y se reinicia el conteo para su próximo retoque.' : 'Cambia los datos y se recalcula el aviso.';
+
+    var names = sv.map(function (s) { return s.name; });
+    if (names.indexOf(init.service) < 0 && init.service !== 'Otro') names.push(init.service);
+    names.push('Otro');
+    var sel = h('select', { id: 'f-service' }, names.map(function (n) { return h('option', { value: n, selected: n === init.service }, n); }));
+
+    var name = h('input', { id: 'f-name', type: 'text', value: init.name, autocomplete: 'off', list: 'dl-names', placeholder: 'Nombre de la clienta', autocapitalize: 'words' });
+    var phone = h('input', { id: 'f-phone', type: 'tel', inputmode: 'tel', value: init.phone, placeholder: '0414 123 4567', autocomplete: 'off' });
+    var days = h('input', { id: 'f-days', type: 'number', inputmode: 'numeric', min: 5, max: 90, value: init.days });
+    var date = h('input', { id: 'f-date', type: 'date', value: init.date });
+    var notes = h('input', { id: 'f-notes', type: 'text', value: init.notes, placeholder: 'Largo, forma, color…', autocomplete: 'off' });
+    var match = h('p', { class: 'hint', id: 'f-match', hidden: true });
+    var preview = h('div', { class: 'preview', 'aria-live': 'polite' });
+    var chips = [14, 21, 28].map(function (n) {
+      return h('button', { class: 'chip', type: 'button', 'data-d': n, onclick: function () { days.value = n; sync(); } }, n + ' días');
+    });
+
+    function sync() {
+      var dv = clampDays(days.value || 21);
+      chips.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-d') === dv)); });
+      var iso = date.value;
+      if (!iso) { preview.replaceChildren(h('span', { class: 'hint', text: 'Elige la fecha de la visita para calcular el aviso.' })); return; }
+      var due = addDays(iso, dv), remind = addDays(due, -S.settings.lead);
+      preview.replaceChildren(
+        h('span', {}, 'Retoque en ' + plural(dv) + ': ', h('strong', { text: fmtLong(due) })),
+        h('span', {}, S.settings.lead ? 'Te aviso ' + plural(S.settings.lead) + ' antes: ' : 'Te aviso ese mismo día: ', h('strong', { text: fmtLong(remind) })));
+    }
+
+    sel.addEventListener('change', function () {
+      var f = sv.find(function (s) { return s.name === sel.value; });
+      if (f) days.value = f.days;
+      sync();
+    });
+    days.addEventListener('input', sync);
+    date.addEventListener('input', sync);
+    name.addEventListener('input', function () {
+      clearErr(name);
+      if (S.form.id) return;
+      var ex = S.clients.find(function (x) { return nk(x.name) === nk(name.value) && nk(name.value); });
+      if (ex) {
+        if (!phone.value) phone.value = ex.phone || '';
+        var o = Array.prototype.some.call(sel.options, function (op) { return op.value === ex.service; });
+        if (o) sel.value = ex.service;
+        days.value = ex.days;
+        match.textContent = 'Ya está registrada: se actualiza su próxima visita.';
+        match.hidden = false;
+      } else match.hidden = true;
+      sync();
+    });
+    phone.addEventListener('input', function () { clearErr(phone); });
+
+    var form = h('form', { class: 'form', novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      var nm = name.value.trim(), ph = phone.value.trim(), iso = date.value;
+      if (!nm) return setErr(name, 'Escribe el nombre de la clienta.');
+      var pn = normPhone(ph);
+      if (ph && pn === null) return setErr(phone, 'Ese número parece incompleto. Incluye la operadora, por ejemplo 0414 123 4567.');
+      if (!iso) return setErr(date, 'Elige la fecha de la visita.');
+      var dv = clampDays(days.value || 21);
+      var ex = S.form.id ? S.clients.find(function (x) { return x.id === S.form.id; }) : S.clients.find(function (x) { return (pn && normPhone(x.phone) === pn) || nk(x.name) === nk(nm); });
+      var cur = ex ? Object.assign({}, ex) : { id: newId(), createdAt: Date.now() };
+      var oldDue = ex ? addDays(ex.lastVisit, ex.days) : null;
+      cur.name = nm; cur.phone = ph; cur.service = sel.value; cur.days = dv; cur.lastVisit = iso; cur.notes = notes.value.trim();
+      var due = addDays(iso, dv);
+      cur.notifiedFor = (ex && oldDue === due && ex.notifiedFor === due) ? due : null;
+      putClient(cur);
+      S.done = { name: nm, due: due, remind: addDays(due, -S.settings.lead), days: dv, updated: !!ex, edit: mode === 'edit' };
+      S.form = { id: null, mode: 'new' };
+      renderView();
+    } },
+      h('div', { class: 'field' }, h('label', { for: 'f-name', text: 'Nombre' }), name, match),
+      h('div', { class: 'field' }, h('label', { for: 'f-phone', text: 'WhatsApp' }), phone, h('p', { class: 'hint', text: 'Con el número, el aviso sale en un toque.' })),
+      h('div', { class: 'field' }, h('label', { for: 'f-service', text: 'Servicio de hoy' }), sel),
+      h('div', { class: 'field' }, h('span', { class: 'flabel', id: 'lbl-days', text: 'Retoque dentro de' }),
+        h('div', { class: 'stepper', role: 'group', 'aria-labelledby': 'lbl-days' },
+          h('button', { class: 'btn', type: 'button', 'aria-label': 'Un día menos', onclick: function () { days.value = clampDays(+days.value - 1); sync(); } }, '−'),
+          days,
+          h('button', { class: 'btn', type: 'button', 'aria-label': 'Un día más', onclick: function () { days.value = clampDays(+days.value + 1); sync(); } }, '+')),
+        h('div', { class: 'chips' }, chips)),
+      h('div', { class: 'field' }, h('label', { for: 'f-date', text: 'Fecha de la visita' }), date),
+      h('div', { class: 'field' }, h('label', { for: 'f-notes', text: 'Notas (opcional)' }), notes),
+      preview,
+      h('button', { class: 'btn primary big', type: 'submit' }, mode === 'edit' ? 'Guardar cambios' : 'Guardar y programar aviso'),
+      mode !== 'new' ? h('button', { class: 'btn big ghost', type: 'button', onclick: function () { S.form = { id: null, mode: 'new' }; setTab(mode === 'edit' ? 'clientas' : 'avisos'); } }, 'Cancelar') : null);
+
+    var root = h('section', { class: 'stack' }, head(title, sub), form, h('datalist', { id: 'dl-names' }));
+    setTimeout(function () { updateDatalist(); sync(); if (mode === 'new') name.focus({ preventScroll: true }); }, 0);
+    return root;
+  }
+  function setErr(input, msg) {
+    clearErr(input);
+    input.setAttribute('aria-invalid', 'true');
+    var p = h('p', { class: 'err', id: input.id + '-err', text: msg });
+    input.setAttribute('aria-describedby', p.id);
+    input.parentNode.append(p);
+    input.focus();
+  }
+  function clearErr(input) {
+    input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+    var p = document.getElementById(input.id + '-err');
+    if (p) p.remove();
+  }
+
+  function viewDone() {
+    var d = S.done;
+    return h('section', { class: 'stack' },
+      head(d.edit ? 'Cambios guardados' : d.updated ? 'Visita actualizada' : 'Listo, ' + firstName(d.name), d.edit ? null : d.name + ' quedó registrada.'),
+      h('div', { class: 'card' },
+        h('div', { class: 'dates' }, dateBox('Retoque', fmt(d.due)), dateBox('Avisar', fmt(d.remind))),
+        h('p', { class: 'hint', text: 'Cuando llegue la fecha de aviso, aparece en la pestaña Avisos con el mensaje listo.' })),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn primary', type: 'button', onclick: function () { S.done = null; renderView(); } }, 'Registrar otra clienta'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { S.done = null; setTab('avisos'); } }, 'Ver avisos')));
+  }
+
+  var fillList = null;
+  function viewClientas() {
+    var root = h('section', { class: 'stack' });
+    root.append(head('Clientas', S.loaded ? S.clients.length + (S.clients.length === 1 ? ' registrada' : ' registradas') : null));
+    if (!S.loaded) { root.append(h('p', { class: 'quiet', text: 'Cargando tus clientas…' })); return root; }
+    if (!S.clients.length) {
+      root.append(h('div', { class: 'card' }, h('p', { class: 'sub', text: 'Todavía no has registrado a nadie.' }), h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openForm(); } }, 'Registrar clienta'))));
+      return root;
+    }
+    var list = h('div', { class: 'list' });
+    var search = h('input', { id: 'q', type: 'search', placeholder: 'Buscar por nombre', value: S.query, 'aria-label': 'Buscar clienta', oninput: function (e) { S.query = e.target.value; fillList(); } });
+    fillList = function () {
+      var term = nk(S.query);
+      var arr = S.clients.filter(function (c) { return nk(c.name).indexOf(term) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'es'); });
+      if (!arr.length) list.replaceChildren(h('p', { class: 'quiet pad', text: 'Nadie coincide con esa búsqueda.' }));
+      else list.replaceChildren.apply(list, arr.map(clientRow));
+    };
+    fillList();
+    root.append(search, list);
+    return root;
+  }
+  function clientRow(c) {
+    var x = derive(c);
+    var meta = c.service + ' · cada ' + plural(c.days) + ' · última visita ' + fmt(c.lastVisit);
+    var btns = S.confirmId === c.id
+      ? h('div', { class: 'actions' },
+          h('span', { class: 'hint', text: '¿Eliminar a ' + firstName(c.name) + '?' }),
+          h('button', { class: 'btn sm danger', type: 'button', onclick: function () { S.confirmId = null; delClient(c.id); toast('Clienta eliminada'); if (S.tab === 'clientas') renderView(); } }, 'Sí, eliminar'),
+          h('button', { class: 'btn sm', type: 'button', onclick: function () { S.confirmId = null; fillList(); } }, 'Cancelar'))
+      : h('div', { class: 'actions' },
+          h('button', { class: 'btn sm', type: 'button', onclick: function () { openForm(c.id, 'visit'); } }, 'Nueva visita'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { openForm(c.id, 'edit'); } }, 'Editar'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: function () { S.confirmId = c.id; fillList(); } }, 'Eliminar'));
+    return h('div', { class: 'item' },
+      h('div', { class: 'row' }, h('div', {}, h('div', { class: 'name' }, c.name, tagEx(c)), h('p', { class: 'meta', text: meta }), h('p', { class: 'meta', text: 'Próximo retoque: ' + fmt(x.due) })), pill(x)),
+      btns);
+  }
+
+  function viewAjustes() {
+    var s = S.settings;
+    var root = h('section', { class: 'stack' }, head('Ajustes', 'Los cambios se guardan solos.'));
+
+    var lead = h('input', { id: 's-lead', type: 'number', inputmode: 'numeric', min: 0, max: 7, value: s.lead, oninput: function (e) {
+      var v = parseInt(e.target.value, 10); s.lead = isFinite(v) ? Math.min(7, Math.max(0, v)) : 2; saveSettings(); updateBadge();
+    } });
+    var cc = h('input', { id: 's-cc', type: 'text', inputmode: 'numeric', value: s.cc, oninput: function (e) {
+      s.cc = e.target.value.replace(/\D/g, '') || '58'; saveSettings();
+    } });
+    root.append(h('section', { class: 'card' }, h('h2', { text: 'Cuándo avisar' }),
+      h('div', { class: 'two' },
+        h('div', { class: 'field' }, h('label', { for: 's-lead', text: 'Días de antelación' }), lead, h('p', { class: 'hint', text: '0 = el mismo día del retoque.' })),
+        h('div', { class: 'field' }, h('label', { for: 's-cc', text: 'Código de país' }), cc, h('p', { class: 'hint', text: 'Se agrega a números sin +.' })))));
+
+    var tpl = h('textarea', { id: 's-tpl', rows: 5 });
+    tpl.value = s.template;
+    var prev = h('div', { class: 'bubble', 'aria-live': 'polite' });
+    var sample = function () { var iso = today(); return buildMsg({ name: 'Valeria Pérez', service: 'Acrílicas', days: 21 }, addDays(iso, 21)); };
+    var refresh = function () { prev.textContent = sample(); };
+    tpl.addEventListener('input', function () { s.template = tpl.value.trim() ? tpl.value : DEF_TEMPLATE; refresh(); saveSettings(); });
+    var ins = function (tok) { return h('button', { class: 'chip', type: 'button', onclick: function () {
+      var a = tpl.selectionStart || 0, b = tpl.selectionEnd || 0;
+      tpl.setRangeText(tok, a, b, 'end'); tpl.focus(); tpl.dispatchEvent(new Event('input'));
+    } }, tok); };
+    root.append(h('section', { class: 'card' }, h('h2', { text: 'Mensaje de WhatsApp' }),
+      h('p', { class: 'hint', text: 'Se abre en WhatsApp ya escrito. Tú solo tocas enviar.' }),
+      h('div', { class: 'field' }, h('label', { for: 's-tpl', text: 'Texto' }), tpl),
+      h('div', { class: 'chips' }, ins('{nombre}'), ins('{servicio}'), ins('{fecha}'), ins('{dias}')),
+      h('div', { class: 'field' }, h('span', { class: 'flabel', text: 'Así lo recibe la clienta' }), prev),
+      h('div', { class: 'actions' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { s.template = DEF_TEMPLATE; tpl.value = DEF_TEMPLATE; refresh(); saveSettings(); } }, 'Volver al mensaje original'))));
+    refresh();
+
+    var svcBox = h('div', { class: 'stack', style: 'gap:10px' });
+    var drawSvc = function () {
+      svcBox.replaceChildren.apply(svcBox, s.services.map(function (sv, i) {
+        return h('div', { class: 'svc' },
+          h('input', { type: 'text', value: sv.name, 'aria-label': 'Nombre del servicio ' + (i + 1), oninput: function (e) { sv.name = e.target.value || 'Servicio'; saveSettings(); } }),
+          h('input', { type: 'number', inputmode: 'numeric', min: 5, max: 90, value: sv.days, 'aria-label': 'Días hasta el retoque de ' + sv.name, oninput: function (e) { sv.days = clampDays(e.target.value); saveSettings(); } }),
+          h('button', { class: 'btn ghost', type: 'button', disabled: s.services.length < 2, 'aria-label': 'Quitar ' + sv.name, onclick: function () { s.services.splice(i, 1); saveSettings(); drawSvc(); } }, '✕'));
+      }));
+    };
+    drawSvc();
+    root.append(h('section', { class: 'card' }, h('h2', { text: 'Servicios y días de retoque' }),
+      h('p', { class: 'hint', text: 'Los días son lo que se propone al registrar; siempre puedes cambiarlos para una clienta.' }),
+      svcBox,
+      h('div', { class: 'actions' }, h('button', { class: 'btn sm', type: 'button', onclick: function () { s.services.push({ name: 'Nuevo servicio', days: 21 }); saveSettings(); drawSvc(); } }, 'Agregar servicio'))));
+
+    var hasEx = S.clients.some(function (c) { return c.example; });
+    var fileIn = h('input', { id: 's-file', type: 'file', accept: 'application/json,.json', hidden: true, onchange: function (e) { var f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; } });
+    var lb = lastBackup();
+    root.append(h('section', { class: 'card' }, h('h2', { text: 'Tus datos' }),
+      h('p', { class: 'hint', text: 'Tus clientas se guardan solo en este teléfono y nadie más las ve. Haz un respaldo de vez en cuando por si cambias de teléfono o borras los datos de la app.' }),
+      h('p', { class: 'hint', text: lb ? 'Último respaldo: ' + lb : 'Todavía no has hecho ningún respaldo.' }),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn sm', type: 'button', onclick: function () { exportBackup(); renderView(); } }, 'Descargar respaldo'),
+        h('button', { class: 'btn sm', type: 'button', onclick: function () { fileIn.click(); } }, 'Restaurar respaldo'),
+        hasEx ? h('button', { class: 'btn sm', type: 'button', onclick: function () { removeExamples(); renderView(); } }, 'Borrar ejemplos') : null),
+      fileIn));
+    return root;
+  }
+
+  /* ---------- Ejemplos ---------- */
+  function addExamples() {
+    var t = today();
+    var mk = function (name, phone, service, days, ago, sent) {
+      var last = addDays(t, -ago), due = addDays(last, days);
+      return { id: newId(), name: name, phone: phone, service: service, days: days, lastVisit: last, notes: '', notifiedFor: sent ? due : null, example: true, createdAt: Date.now() };
+    };
+    [mk('Valeria', '0414 000 0000', 'Acrílicas', 21, 22, false), mk('Andreína', '0424 000 0000', 'Polygel', 21, 19, false),
+     mk('Camila', '0412 000 0000', 'Semipermanente', 14, 9, false), mk('Mariana', '0416 000 0000', 'Dipping', 21, 4, false),
+     mk('Rosa', '0414 000 0001', 'Acrílicas', 21, 20, true)].forEach(putClient);
+  }
+  function removeExamples() {
+    S.clients.filter(function (c) { return c.example; }).forEach(function (c) { delClient(c.id); });
+    toast('Ejemplos borrados');
+  }
+
+  /* ---------- Navegación y render ---------- */
+  function updateBadge() {
+    var n = S.loaded ? items().filter(function (x) { return x.group === 'due'; }).length : 0;
+    var b = $('#badge'); b.textContent = n; b.hidden = !n;
+  }
+  function renderView() {
+    var v = $('#view');
+    var node = S.tab === 'avisos' ? viewAvisos() : S.tab === 'registrar' ? viewRegistrar() : S.tab === 'clientas' ? viewClientas() : viewAjustes();
+    v.replaceChildren(node);
+    document.querySelectorAll('.tab').forEach(function (b) {
+      if (b.getAttribute('data-tab') === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    updateBadge();
+  }
+  function setTab(t) { S.tab = t; S.confirmId = null; renderView(); window.scrollTo(0, 0); }
+  function dataChanged() {
+    updateBadge();
+    if (S.tab === 'registrar') { updateDatalist(); return; }
+    if (S.tab === 'ajustes') return;
+    if (S.tab === 'clientas' && S.loaded && S.clients.length && fillList && $('#q')) { $('#q') && fillList(); var cnt = document.querySelector('header .sub'); if (cnt) cnt.textContent = S.clients.length + (S.clients.length === 1 ? ' registrada' : ' registradas'); return; }
+    renderView();
+  }
+
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-tab');
+      if (t === 'registrar') { S.form = { id: null, mode: 'new' }; S.done = null; }
+      setTab(t);
+    });
+  });
+
+  /* ---------- Almacenamiento: este teléfono (cada dispositivo guarda lo suyo) ---------- */
+  function useLocal() { S.mode = 'local'; coll = null; setRef = null; loadLocal(); S.loaded = true; renderView(); }
+  function lastBackup() { try { return localStorage.getItem('retoques-last-backup') || ''; } catch (e) { return ''; } }
+  function exportBackup() {
+    var data = JSON.stringify({ app: 'retoques', version: 1, exportedAt: new Date().toISOString(), clients: S.clients, settings: S.settings }, null, 2);
+    var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    var a = h('a', { href: url, download: 'respaldo-retoques-' + today() + '.json' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    try { localStorage.setItem('retoques-last-backup', new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })); } catch (e) {}
+    toast('Respaldo descargado');
+  }
+  function importBackup(file) {
+    file.text().then(function (txt) {
+      var d = JSON.parse(txt);
+      if (!d || d.app !== 'retoques' || !Array.isArray(d.clients)) throw new Error('formato');
+      var ok = d.clients.filter(function (c) { return c && typeof c.id === 'string' && typeof c.name === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.lastVisit) && isFinite(c.days); });
+      ok.forEach(function (c) {
+        var i = S.clients.findIndex(function (x) { return x.id === c.id; });
+        if (i >= 0) S.clients[i] = c; else S.clients.push(c);
+      });
+      S.settings = normSettings(d.settings);
+      saveLocal(); renderView();
+      toast('Respaldo restaurado: ' + ok.length + (ok.length === 1 ? ' clienta' : ' clientas'));
+    }).catch(function () { toast('Ese archivo no parece un respaldo de Retoques.'); });
+  }
+
+  useLocal();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+})();
+</script>
+</body>
+</html>
